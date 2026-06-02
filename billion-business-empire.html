@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Billion Business Empire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07080d;--bg-2:#0c0e16;--ink:#f4f1e9;--muted:#8a8fa3;
+  --line:rgba(255,255,255,.08);--glass:rgba(255,255,255,.045);--glass-2:rgba(255,255,255,.07);
+  --gold:#f5c451;--gold-2:#e0a32e;--emerald:#36e0a6;--violet:#9b8cff;--cyan:#56d8ff;--coral:#ff6b6b;
+  --radius:20px;--shadow:0 24px 60px -24px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Plus Jakarta Sans",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.num{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.display{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-.02em}
+.bg-fx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.32;animation:float 18s ease-in-out infinite}
+.blob.a{width:520px;height:520px;background:radial-gradient(circle,#f5c451,transparent 70%);top:-160px;left:-120px}
+.blob.b{width:480px;height:480px;background:radial-gradient(circle,#36e0a6,transparent 70%);bottom:-180px;right:-100px;animation-delay:-6s}
+.blob.c{width:420px;height:420px;background:radial-gradient(circle,#9b8cff,transparent 70%);top:40%;left:55%;animation-delay:-11s;opacity:.22}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.08)}}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+#splash{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(120% 120% at 50% 0%,#15131f,#07080d 60%);transition:opacity .6s,visibility .6s}
+#splash.hide{opacity:0;visibility:hidden}
+.splash-card{width:min(520px,92vw);text-align:center;padding:8px 24px;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.logo-mark{width:84px;height:84px;margin:0 auto 22px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(145deg,var(--gold),var(--gold-2));color:#1a1304;font-size:42px;font-weight:800;box-shadow:0 18px 50px -10px rgba(245,196,81,.55),inset 0 2px 4px rgba(255,255,255,.5);transform:rotate(-4deg)}
+.brand{font-size:clamp(34px,7vw,52px);line-height:1.02;margin-bottom:10px}.brand .b1{color:var(--gold)}
+.tag{color:var(--muted);font-weight:600;letter-spacing:.16em;text-transform:uppercase;font-size:12px;margin-bottom:28px}.tag b{color:var(--emerald)}
+.onb{display:none}.onb.show{display:block}
+.field-label{text-align:left;font-size:12px;color:var(--muted);font-weight:600;margin:18px 4px 8px;letter-spacing:.04em}
+input.name{width:100%;background:var(--glass-2);border:1px solid var(--line);color:var(--ink);font-size:16px;padding:15px 16px;border-radius:14px;font-family:inherit;outline:none;transition:.2s}
+input.name:focus{border-color:var(--gold);background:rgba(245,196,81,.06)}
+.avatars{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+.av{width:54px;height:54px;border-radius:16px;font-size:26px;display:grid;place-items:center;cursor:pointer;background:var(--glass-2);border:2px solid transparent;transition:.18s}
+.av:hover{transform:translateY(-3px)}.av.sel{border-color:var(--gold);background:rgba(245,196,81,.12);box-shadow:0 8px 24px -8px rgba(245,196,81,.5)}
+.btn{cursor:pointer;border:none;font-family:inherit;font-weight:700;border-radius:14px;transition:.2s;font-size:15px}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#1a1304;padding:16px 30px;width:100%;margin-top:26px;box-shadow:0 14px 36px -12px rgba(245,196,81,.6)}
+.btn-primary:hover{transform:translateY(-2px)}.btn-primary:active{transform:translateY(0)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+#app{position:relative;z-index:2;display:none;min-height:100vh}#app.show{display:block}
+.shell{display:grid;grid-template-columns:240px 1fr;max-width:1340px;margin:0 auto;min-height:100vh}
+.side{padding:24px 16px;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.side .logo{display:flex;align-items:center;gap:11px;padding:6px 8px 22px}
+.side .logo .m{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,var(--gold),var(--gold-2));display:grid;place-items:center;color:#1a1304;font-weight:800;font-size:19px}
+.side .logo .t{font-family:"Bricolage Grotesque";font-weight:700;font-size:15px;line-height:1.1}.side .logo .t span{color:var(--gold)}
+.navitem{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:13px;cursor:pointer;color:var(--muted);font-weight:600;font-size:14.5px;transition:.16s;border:1px solid transparent}
+.navitem .ic{font-size:18px;width:22px;text-align:center}
+.navitem:hover{color:var(--ink);background:var(--glass)}
+.navitem.active{color:var(--ink);background:var(--glass-2);border-color:var(--line)}
+.side .foot{margin-top:auto;padding:14px;border-radius:14px;background:var(--glass);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}.side .foot b{color:var(--emerald)}
+
+.main{padding:24px 30px 110px;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.hello h1{font-size:clamp(21px,3.2vw,28px);line-height:1.05}
+.hello p{color:var(--muted);font-size:13px;margin-top:4px;font-weight:500}
+.top-right{display:flex;align-items:center;gap:10px}
+.icon-btn{background:var(--glass);border:1px solid var(--line);color:var(--ink);border-radius:13px;padding:11px 15px;cursor:pointer;font-weight:700;font-size:13px;font-family:inherit;transition:.18s}
+.icon-btn:hover{border-color:var(--gold);color:var(--gold)}
+.player-chip{display:flex;align-items:center;gap:12px;background:var(--glass);border:1px solid var(--line);padding:8px 8px 8px 16px;border-radius:50px}
+.player-chip .meta{text-align:right;line-height:1.15}
+.player-chip .meta .lvl{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.05em}
+.player-chip .meta .rk{font-size:12.5px;color:var(--muted);font-weight:600}
+.player-chip .pa{width:40px;height:40px;border-radius:50%;background:var(--glass-2);display:grid;place-items:center;font-size:21px;border:2px solid var(--gold)}
+
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:12px}
+.stat{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;overflow:hidden;backdrop-filter:blur(12px)}
+.stat::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--c,var(--gold))}
+.stat .lab{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+.stat .val{font-size:24px;margin-top:7px;font-weight:700}
+.stat .sub{font-size:11.5px;margin-top:3px;color:var(--emerald);font-weight:600}.stat .sub.down{color:var(--coral)}
+.inforow{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:16px;padding:0 4px}
+.inforow b{color:var(--ink)}.inforow .pill{background:var(--glass);border:1px solid var(--line);padding:5px 12px;border-radius:50px}
+
+.card{background:var(--glass);border:1px solid var(--line);border-radius:var(--radius);padding:20px;backdrop-filter:blur(12px)}
+.card h3{font-family:"Bricolage Grotesque";font-size:16px;margin-bottom:3px}
+.card .csub{color:var(--muted);font-size:12.5px;font-weight:500;margin-bottom:16px}
+.row{display:flex;gap:14px;flex-wrap:wrap}.col{flex:1;min-width:0}
+
+.season{display:flex;align-items:center;gap:13px;background:linear-gradient(120deg,rgba(86,216,255,.12),rgba(155,140,255,.1));border:1px solid rgba(86,216,255,.28);border-radius:var(--radius);padding:13px 18px;margin-bottom:14px}
+.season .se{font-size:26px}.season .si h4{font-family:"Bricolage Grotesque";font-size:14.5px}.season .si p{font-size:12px;color:var(--muted);margin-top:2px}
+.season .tag2{margin-left:auto;font-size:11px;font-weight:700;color:var(--cyan);background:rgba(86,216,255,.14);padding:6px 12px;border-radius:50px}
+
+.cta{display:flex;align-items:center;gap:16px;background:linear-gradient(120deg,rgba(245,196,81,.14),rgba(54,224,166,.1));border:1px solid rgba(245,196,81,.3);border-radius:var(--radius);padding:18px 22px;flex-wrap:wrap;margin-bottom:14px}
+.cta .ci{font-size:34px}.cta .cx{flex:1;min-width:160px}
+.cta .cx h3{font-family:"Bricolage Grotesque";font-size:17px}.cta .cx p{font-size:13px;color:var(--muted);margin-top:2px}
+
+.journey{display:flex;gap:8px}
+.stagebox{flex:1;text-align:center;padding:14px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.02);position:relative;transition:.3s}
+.stagebox .se{font-size:23px;filter:grayscale(1);opacity:.4;transition:.3s}
+.stagebox .sn{font-size:11px;font-weight:700;margin-top:6px;color:var(--muted)}
+.stagebox.done .se,.stagebox.cur .se{filter:none;opacity:1}
+.stagebox.cur{border-color:var(--gold);background:rgba(245,196,81,.08);box-shadow:0 0 0 1px var(--gold) inset}.stagebox.cur .sn{color:var(--gold)}
+.stagebox.done{border-color:rgba(54,224,166,.4)}.stagebox.done .sn{color:var(--emerald)}
+.stagebox .pin{position:absolute;top:6px;right:8px;font-size:10px}
+
+.ring-wrap{display:flex;align-items:center;gap:18px}
+.ring{position:relative;width:104px;height:104px;flex-shrink:0}.ring svg{transform:rotate(-90deg)}
+.ring .center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .center .l{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.08em}
+.ring .center .v{font-size:30px;font-weight:800;font-family:"Bricolage Grotesque";line-height:1}
+.xp-meta{flex:1}
+.xp-bar{height:10px;border-radius:50px;background:var(--glass-2);overflow:hidden;margin-top:10px;border:1px solid var(--line)}
+.xp-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--violet),var(--cyan));border-radius:50px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.chart{width:100%;height:140px;margin-top:6px}
+.chart polyline,.chart polygon{stroke-linecap:round;stroke-linejoin:round}
+.legend{display:flex;gap:14px;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+
+/* decision board */
+.dept{margin-bottom:14px}
+.dept .dh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.dept .dh .de{font-size:22px}.dept .dh h4{font-family:"Bricolage Grotesque";font-size:15.5px}
+.dept .dh p{font-size:11.5px;color:var(--muted)}
+.ctrl{margin-bottom:14px}
+.ctrl .cl{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:7px}
+.ctrl .cl .cv{font-family:"JetBrains Mono";color:var(--gold)}
+.rng{width:100%;-webkit-appearance:none;height:7px;border-radius:50px;background:var(--glass-2);outline:none;border:1px solid var(--line)}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;cursor:pointer;border:3px solid var(--gold);box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.rng::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;cursor:pointer;border:3px solid var(--gold)}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;padding:9px;border-radius:11px;background:var(--glass-2);border:1px solid var(--line);color:var(--muted);cursor:pointer;font-family:inherit;font-weight:600;font-size:12.5px;transition:.15s}
+.seg button.on{color:var(--ink);border-color:var(--gold);background:rgba(245,196,81,.12)}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:34px;height:34px;border-radius:10px;background:var(--glass-2);border:1px solid var(--line);color:var(--ink);font-size:18px;cursor:pointer;font-family:inherit}
+.step button:hover{border-color:var(--gold)}
+.step .sv{font-family:"JetBrains Mono";font-weight:700;font-size:16px;min-width:36px;text-align:center}
+.decgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.decfoot{position:sticky;bottom:0;margin-top:8px;background:linear-gradient(0deg,#0b0d14,rgba(11,13,20,.85));border:1px solid var(--line);border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px)}
+.decfoot .fi{font-size:12px;color:var(--muted);font-weight:600}.decfoot .fi b{color:var(--ink);font-family:"JetBrains Mono"}
+.decfoot .run{margin-left:auto}
+.btn-run{background:linear-gradient(135deg,var(--emerald),#15b07c);color:#04261a;border:none;border-radius:13px;padding:14px 26px;font-weight:800;cursor:pointer;font-family:inherit;font-size:15px;box-shadow:0 12px 30px -10px rgba(54,224,166,.5)}
+.btn-run:hover{transform:translateY(-2px)}
+.scenban{display:flex;align-items:center;gap:13px;border-radius:16px;padding:14px 18px;margin-bottom:16px;border:1px solid var(--line);background:var(--glass)}
+.scenban.warn{border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.08)}
+.scenban.good{border-color:rgba(54,224,166,.4);background:rgba(54,224,166,.08)}
+.scenban .xe{font-size:26px}.scenban .xt h4{font-family:"Bricolage Grotesque";font-size:14.5px}.scenban .xt p{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* learn / skills */
+.course{display:flex;align-items:center;gap:14px;padding:13px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.02);margin-bottom:9px;transition:.2s}
+.course .ci{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:var(--glass-2);flex-shrink:0}
+.course .cinfo{flex:1;min-width:0}.course .cinfo h4{font-size:14px;font-family:"Bricolage Grotesque"}.course .cinfo p{font-size:11.5px;color:var(--muted);margin-top:2px}
+.course .prog{height:6px;border-radius:50px;background:var(--glass-2);margin-top:7px;overflow:hidden}.course .prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--emerald));border-radius:50px;transition:width .7s}
+.btn-sm{padding:10px 15px;border-radius:11px;font-size:12.5px;background:var(--glass-2);color:var(--ink);border:1px solid var(--line);cursor:pointer;font-family:inherit;font-weight:600}
+.btn-sm:hover{border-color:var(--gold);color:var(--gold)}
+.btn-sm.done{background:rgba(54,224,166,.12);color:var(--emerald);border-color:transparent;cursor:default}
+.btn-sm.go{background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#1a1304;border:none;font-weight:700}
+.skill-branch{margin-bottom:16px}.skill-branch .bt{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.05em;margin-bottom:8px}
+.skill{margin-bottom:9px}.skill .sl{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:5px}.skill .sl .sv{font-family:"JetBrains Mono";color:var(--cyan)}
+.skill .sb{height:7px;border-radius:50px;background:var(--glass-2);overflow:hidden}.skill .sb i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));border-radius:50px;transition:width .6s}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px}
+.badge{text-align:center;padding:14px 6px;border-radius:14px;background:rgba(255,255,255,.02);border:1px solid var(--line)}
+.badge.locked{opacity:.35}.badge.unlocked{border-color:var(--gold);background:rgba(245,196,81,.06)}
+.badge .be{font-size:28px;filter:grayscale(1)}.badge.unlocked .be{filter:none}.badge .bn{font-size:10.5px;font-weight:700;margin-top:6px}.badge .bd{font-size:9.5px;color:var(--muted);margin-top:2px}
+
+/* mentor */
+.mentor-wrap{display:flex;flex-direction:column;height:min(540px,68vh)}
+.mentor-head{display:flex;align-items:center;gap:13px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:6px;flex-wrap:wrap}
+.mentor-head .mav{width:46px;height:46px;border-radius:13px;background:linear-gradient(145deg,var(--violet),#6c5ce7);display:grid;place-items:center;font-size:24px}
+.mentor-head .mn{font-family:"Bricolage Grotesque";font-size:15.5px}
+.mentor-head .ms{font-size:12px;color:var(--emerald);font-weight:600;display:flex;align-items:center;gap:6px}
+.mentor-head .ms::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--emerald);box-shadow:0 0 8px var(--emerald)}
+.persona{display:flex;gap:6px;margin-left:auto}
+.persona button{font-size:12px;padding:7px 11px;border-radius:50px;background:var(--glass-2);border:1px solid var(--line);color:var(--muted);cursor:pointer;font-family:inherit;font-weight:600}
+.persona button.on{color:var(--ink);border-color:var(--violet);background:rgba(155,140,255,.14)}
+.chat{flex:1;overflow-y:auto;padding:14px 4px;display:flex;flex-direction:column;gap:11px}
+.msg{max-width:86%;padding:11px 14px;border-radius:15px;font-size:13.5px;line-height:1.55;animation:pop .3s ease both}
+.msg.m{align-self:flex-start;background:var(--glass-2);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg.u{align-self:flex-end;background:linear-gradient(135deg,var(--gold),var(--gold-2));color:#1a1304;border-bottom-right-radius:5px;font-weight:600}
+.msg b{color:var(--gold)}.msg.u b{color:#4a3500}
+.msg .reco{margin-top:8px;padding:8px 11px;border-radius:10px;background:rgba(155,140,255,.12);border:1px solid rgba(155,140,255,.25);font-size:12px}.msg .reco b{color:var(--violet)}
+.chat-input{display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.chat-input input{flex:1;background:var(--glass-2);border:1px solid var(--line);border-radius:13px;padding:12px 15px;color:var(--ink);font-family:inherit;outline:none;font-size:14px}
+.chat-input input:focus{border-color:var(--violet)}
+.chat-input button{background:linear-gradient(135deg,var(--violet),#6c5ce7);color:#fff;border:none;border-radius:13px;padding:0 18px;cursor:pointer;font-size:18px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.quick button{font-size:12px;padding:8px 13px;border-radius:50px;background:var(--glass-2);border:1px solid var(--line);color:var(--muted);cursor:pointer;font-family:inherit;font-weight:600}
+.quick button:hover{color:var(--ink);border-color:var(--violet)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+
+/* leaderboard */
+.lbtabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.lbtabs button{font-size:12.5px;padding:9px 15px;border-radius:50px;background:var(--glass-2);border:1px solid var(--line);color:var(--muted);cursor:pointer;font-family:inherit;font-weight:600}
+.lbtabs button.on{color:var(--ink);border-color:var(--gold);background:rgba(245,196,81,.12)}
+.lb-row{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;margin-bottom:7px;border:1px solid transparent;transition:.2s}
+.lb-row.you{background:rgba(245,196,81,.1);border-color:var(--gold)}
+.lb-rank{width:30px;font-weight:800;font-family:"Bricolage Grotesque";font-size:15px;color:var(--muted);text-align:center}.lb-rank.top{color:var(--gold)}
+.lb-av{width:40px;height:40px;border-radius:11px;background:var(--glass-2);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.lb-info{flex:1;min-width:0}.lb-info .ln{font-weight:700;font-size:13.5px}.lb-info .lt{font-size:11.5px;color:var(--muted)}
+.lb-val{text-align:right}.lb-val .v{font-weight:700;font-size:14px}.lb-val .v2{font-size:11px;color:var(--violet);font-weight:600}
+
+.view{display:none;animation:fade .4s ease both}.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.section-title{font-family:"Bricolage Grotesque";font-size:20px;margin-bottom:3px}
+.section-sub{color:var(--muted);font-size:13.5px;margin-bottom:18px}
+
+.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(5,6,10,.78);backdrop-filter:blur(8px);display:none;place-items:center;padding:20px}
+.modal-bg.show{display:grid;animation:fade .25s both}
+.modal{width:min(560px,95vw);background:linear-gradient(160deg,#15131f,#0c0e16);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:var(--shadow);animation:rise .4s both;max-height:90vh;overflow-y:auto}
+.modal .me{font-size:42px;text-align:center}
+.modal h3{font-family:"Bricolage Grotesque";font-size:21px;text-align:center;margin:10px 0 6px}
+.modal .scn{color:var(--muted);font-size:13.5px;line-height:1.6;text-align:center;margin-bottom:18px}
+.rev-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.rev-metrics .rm{text-align:center;padding:10px 6px;border-radius:12px;background:var(--glass-2)}
+.rev-metrics .rm .l{font-size:10px;color:var(--muted);font-weight:600}.rev-metrics .rm .v{font-size:15px;font-weight:700;margin-top:3px;font-family:"JetBrains Mono"}
+.finding{display:flex;gap:11px;padding:12px 14px;border-radius:13px;margin-bottom:9px;background:var(--glass);border:1px solid var(--line);border-left:3px solid var(--c)}
+.finding .fe{font-size:18px}.finding .ft{font-weight:700;font-size:13.5px}.finding .fi{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.finding .fc{font-size:11.5px;color:var(--violet);font-weight:600;margin-top:6px;cursor:pointer}
+.opt{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--glass);cursor:pointer;transition:.18s;margin-bottom:10px}
+.opt:hover{border-color:var(--gold);background:rgba(245,196,81,.07);transform:translateX(4px)}
+.opt .ol{font-weight:700;font-size:14px}.opt .od{font-size:12px;color:var(--muted);margin-top:3px}
+
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:70;border-radius:2px;pointer-events:none}
+#toasts{position:fixed;top:20px;right:20px;z-index:80;display:flex;flex-direction:column;gap:10px}
+.toast{background:linear-gradient(135deg,#16141f,#0d0f17);border:1px solid var(--line);border-radius:14px;padding:13px 18px;display:flex;align-items:center;gap:11px;box-shadow:var(--shadow);min-width:220px;animation:slideIn .4s cubic-bezier(.2,.8,.2,1) both;border-left:3px solid var(--gold)}
+.toast .te{font-size:22px}.toast .tt{font-size:13px;font-weight:700}.toast .td{font-size:11.5px;color:var(--muted)}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+
+.prodgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;max-height:48vh;overflow-y:auto;padding:2px}
+.prodcard{padding:13px;border-radius:14px;background:var(--glass-2);border:2px solid transparent;cursor:pointer;text-align:left;transition:.15s}
+.prodcard:hover{transform:translateY(-3px);border-color:var(--gold)}
+.prodcard.sel{border-color:var(--gold);background:rgba(245,196,81,.1)}
+.prodcard .pe{font-size:25px}.prodcard .pn{font-family:'Bricolage Grotesque';font-size:13.5px;margin-top:5px}
+.prodcard .pt{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.prodcard .pm{font-size:10px;color:var(--cyan);font-weight:700;margin-top:7px}
+.pill2{background:var(--glass-2);border:1px solid var(--line);padding:5px 11px;border-radius:50px;white-space:nowrap}
+.mobnav{display:none}
+@media(max-width:920px){
+  .shell{grid-template-columns:1fr}.side{display:none}.main{padding:18px 16px 96px}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}.journey{flex-wrap:wrap}.stagebox{min-width:calc(33% - 6px)}
+  .row{flex-direction:column}.decgrid{grid-template-columns:1fr}
+  .mobnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(10,11,17,.92);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:8px 4px env(safe-area-inset-bottom);justify-content:space-around}
+  .mobnav .mi{flex:1;text-align:center;padding:7px 3px;color:var(--muted);cursor:pointer;font-size:9.5px;font-weight:600}
+  .mobnav .mi .ic{font-size:20px;display:block;margin-bottom:2px}.mobnav .mi.active{color:var(--gold)}
+}
+</style>
+</head>
+<body>
+<div class="bg-fx"><div class="blob a"></div><div class="blob b"></div><div class="blob c"></div></div>
+<div class="grain"></div>
+<div id="toasts"></div>
+
+<div id="splash">
+  <div class="splash-card">
+    <div class="logo-mark">₿</div>
+    <h1 class="brand display">Billion<br><span class="b1">Business Empire</span></h1>
+    <div class="tag">Learn. <b>Build.</b> Lead. <b>Become a Billionaire.</b></div>
+    <div id="onb-1">
+      <p style="color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:6px">
+        Run a real business simulation. Each quarter you steer <b style="color:var(--gold)">Marketing, Finance, Operations, HR & Product</b>,
+        weather market shocks, and let your AI mentor coach you from <b style="color:var(--emerald)">Student to Billion Champion</b>.
+      </p>
+      <button class="btn btn-primary" onclick="showOnb()">Start Your Empire →</button>
+    </div>
+    <div id="onb-2" class="onb">
+      <div class="field-label">FOUNDER NAME</div>
+      <input class="name" id="nameInput" placeholder="e.g. Aanya Sharma" maxlength="22">
+      <div class="field-label">PICK YOUR AVATAR</div>
+      <div class="avatars" id="avatars"></div>
+      <button class="btn btn-primary" onclick="showProducts()">Next: Choose Product →</button>
+    </div>
+    <div id="onb-3" class="onb">
+      <div class="field-label">CHOOSE YOUR FIRST PRODUCT — each industry plays differently</div>
+      <div class="prodgrid" id="prodGrid"></div>
+      <button class="btn btn-primary" id="startBtn" disabled style="opacity:.5" onclick="startGame()">Found My Company 🚀</button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="shell">
+    <aside class="side">
+      <div class="logo"><div class="m">₿</div><div class="t">Billion<br><span>Empire</span></div></div>
+      <div class="navitem active" data-view="dash" onclick="nav('dash')"><span class="ic">📊</span> Dashboard</div>
+      <div class="navitem" data-view="decide" onclick="nav('decide')"><span class="ic">🎛️</span> Decision Board</div>
+      <div class="navitem" data-view="learn" onclick="nav('learn')"><span class="ic">🎓</span> Learn &amp; Skills</div>
+      <div class="navitem" data-view="mentor" onclick="nav('mentor')"><span class="ic">🤖</span> AI Mentor</div>
+      <div class="navitem" data-view="board" onclick="nav('board')"><span class="ic">🏆</span> Leaderboard</div>
+      <div class="foot">Powered by <b>Billion Tools</b><br>Finish a course → gain skills that boost your simulation.</div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="hello"><h1 class="display" id="greet">Welcome back</h1><p id="greetSub">Quarter 1 · Student</p></div>
+        <div class="top-right">
+          <button class="icon-btn" onclick="shareCard()">📤 Share</button>
+          <div class="player-chip"><div class="meta"><div class="lvl" id="chipLvl">LEVEL 1</div><div class="rk" id="chipRank">Beginner</div></div><div class="pa" id="chipAv">🧑‍💼</div></div>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="stat" style="--c:var(--emerald)"><div class="lab">💰 Cash</div><div class="val num" id="sCash">₹0</div><div class="sub" id="sCashSub">working capital</div></div>
+        <div class="stat" style="--c:var(--gold)"><div class="lab">📈 Valuation</div><div class="val num" id="sVal">₹0</div><div class="sub" id="sValSub">company value</div></div>
+        <div class="stat" style="--c:var(--violet)"><div class="lab">⭐ XP</div><div class="val num" id="sXP">0</div><div class="sub" id="sXPSub">founder reputation</div></div>
+        <div class="stat" style="--c:var(--cyan)"><div class="lab">👥 Customers</div><div class="val num" id="sCust">0</div><div class="sub" id="sCustSub">your base</div></div>
+      </div>
+      <div class="inforow">
+        <span class="pill">Product <b id="iProduct">—</b></span>
+        <span class="pill">Quarter <b id="iQuarter">1</b></span>
+        <span class="pill">Stage <b id="iStage">Student</b></span>
+        <span class="pill">Market share <b id="iShare">0%</b></span>
+        <span class="pill">🪙 <b id="iCoins">0</b> coins</span>
+        <span class="pill">Revenue/q <b id="iRev">₹0</b></span>
+        <span class="pill">Profit/q <b id="iProfit">₹0</b></span>
+      </div>
+
+      <!-- DASHBOARD -->
+      <section class="view active" id="view-dash">
+        <div class="season" id="seasonBanner"></div>
+        <div class="cta">
+          <div class="ci">🎛️</div>
+          <div class="cx"><h3 id="ctaTitle">Ready for Quarter 1</h3><p id="ctaSub">Set your department strategy and run the quarter.</p></div>
+          <button class="btn btn-sm go" style="padding:13px 22px" onclick="nav('decide')">Open Decision Board →</button>
+        </div>
+        <div class="row"><div class="col card"><h3>Your Journey to a Billion</h3><div class="csub">Six stages, gated by company valuation.</div><div class="journey" id="journey"></div></div></div>
+        <div class="row" style="margin-top:14px">
+          <div class="col card" style="flex:1.2">
+            <h3>Revenue vs Profit</h3><div class="csub">Per-quarter performance.</div>
+            <svg class="chart" id="chartRP" viewBox="0 0 340 140" preserveAspectRatio="none"></svg>
+            <div class="legend"><span><i style="background:var(--emerald)"></i>Revenue</span><span><i style="background:var(--gold)"></i>Profit</span></div>
+          </div>
+          <div class="col card" style="flex:.9">
+            <h3>Founder Level</h3><div class="csub">XP from quarters & courses.</div>
+            <div class="ring-wrap">
+              <div class="ring"><svg width="104" height="104" viewBox="0 0 104 104">
+                <circle cx="52" cy="52" r="46" stroke="rgba(255,255,255,.08)" stroke-width="9" fill="none"/>
+                <circle id="ringFill" cx="52" cy="52" r="46" stroke="url(#rg)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" style="transition:stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)"/>
+                <defs><linearGradient id="rg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#9b8cff"/><stop offset="1" stop-color="#56d8ff"/></linearGradient></defs>
+              </svg><div class="center"><div class="l">LEVEL</div><div class="v" id="ringLvl">1</div></div></div>
+              <div class="xp-meta">
+                <div style="font-size:13px;font-weight:700" id="rankBig">Beginner</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px" id="xpToNext">0 XP to next level</div>
+                <div class="xp-bar"><i id="xpBar" style="width:0%"></i></div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:8px" id="skillSummary">Skills: 0 / 11</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:14px"><div class="col card"><h3>Valuation Growth</h3><div class="csub">Company value across quarters.</div>
+          <svg class="chart" id="chartVal" viewBox="0 0 340 140" preserveAspectRatio="none"></svg></div></div>
+      </section>
+
+      <!-- DECISION BOARD -->
+      <section class="view" id="view-decide">
+        <div class="section-title">🎛️ Decision Board — Quarter <span id="dbQuarter">1</span></div>
+        <div class="section-sub">Set each department's strategy, then run the quarter. Every lever feeds the same simulation engine.</div>
+        <div class="scenban" id="scenBan"></div>
+        <div class="decgrid" id="decGrid"></div>
+        <div class="decfoot">
+          <div class="fi">Cash now: <b id="fCash">₹0</b></div>
+          <div class="fi">Planned spend: <b id="fSpend">₹0</b></div>
+          <div class="fi">Financing in: <b id="fFin">₹0</b></div>
+          <div class="run"><button class="btn-run" onclick="runQuarter()">▶ Run Quarter</button></div>
+        </div>
+      </section>
+
+      <!-- LEARN -->
+      <section class="view" id="view-learn">
+        <div class="section-title">🎓 Learn &amp; Skill Tree</div>
+        <div class="section-sub">Finish a Billion Tools course → XP, coins, +skill, and a permanent simulation perk.</div>
+        <div class="row">
+          <div class="col card" style="flex:1.2"><h3>Billion Tools Courses</h3><div class="csub">Each course raises a skill that improves your business.</div><div id="courseList"></div></div>
+          <div class="col card"><h3>Skill Tree</h3><div class="csub">Live skill levels (0–100).</div><div id="skillTree"></div></div>
+        </div>
+        <div class="row" style="margin-top:14px"><div class="col card"><h3>Achievement Badges</h3><div class="csub">Milestones on your founder journey.</div><div class="badge-grid" id="badgeGrid"></div></div></div>
+      </section>
+
+      <!-- MENTOR -->
+      <section class="view" id="view-mentor">
+        <div class="section-title">🤖 Your AI Business Mentor</div>
+        <div class="section-sub">Bizo reviews every quarter, targets your weakest skill, and coaches in your chosen style.</div>
+        <div class="card"><div class="mentor-wrap">
+          <div class="mentor-head"><div class="mav" id="mAv">🤖</div><div><div class="mn" id="mName">Bizo</div><div class="ms">Online · startup advisor</div></div>
+            <div class="persona"><button class="on" data-p="coach" onclick="setMentor('coach')">🤖 Coach</button><button data-p="shark" onclick="setMentor('shark')">🦈 Shark</button><button data-p="calm" onclick="setMentor('calm')">🧘 Calm</button></div>
+          </div>
+          <div class="chat" id="chat"></div>
+          <div class="quick"><button onclick="mentorAsk('How do I grow faster?')">How do I grow faster?</button><button onclick="mentorAsk('What should I learn next?')">What should I learn next?</button><button onclick="mentorAsk('Is my cash healthy?')">Is my cash healthy?</button></div>
+          <div class="chat-input"><input id="chatInput" placeholder="Ask Bizo about your business…" onkeydown="if(event.key==='Enter')sendChat()"><button onclick="sendChat()">↑</button></div>
+        </div></div>
+      </section>
+
+      <!-- LEADERBOARD -->
+      <section class="view" id="view-board">
+        <div class="section-title">🏆 Billion Rank Leaderboard</div>
+        <div class="section-sub">Composite Billion Score blends empire value with learning — so learners rank, not just grinders.</div>
+        <div class="lbtabs" id="lbScope"></div>
+        <div class="lbtabs" id="lbMetric"></div>
+        <div class="card"><div id="lbList"></div></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="mobnav">
+    <div class="mi active" data-view="dash" onclick="nav('dash')"><span class="ic">📊</span>Home</div>
+    <div class="mi" data-view="decide" onclick="nav('decide')"><span class="ic">🎛️</span>Decide</div>
+    <div class="mi" data-view="learn" onclick="nav('learn')"><span class="ic">🎓</span>Learn</div>
+    <div class="mi" data-view="mentor" onclick="nav('mentor')"><span class="ic">🤖</span>Mentor</div>
+    <div class="mi" data-view="board" onclick="nav('board')"><span class="ic">🏆</span>Ranks</div>
+  </nav>
+</div>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+
+<script>
+/* =====================================================================
+   ENGINE (ported from billion-empire/src/engine — identical formulas)
+   ===================================================================== */
+const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+const STAGE_ORDER=["student","freelancer","startup","entrepreneur","leader","champion"];
+const STAGE_META={student:{e:"🎓",n:"Student"},freelancer:{e:"🧑‍💻",n:"Freelancer"},startup:{e:"🚀",n:"Startup"},entrepreneur:{e:"🏢",n:"Entrepreneur"},leader:{e:"🌍",n:"Leader"},champion:{e:"👑",n:"Champion"}};
+const STAGE_THRESHOLDS={student:0,freelancer:200000,startup:2000000,entrepreneur:50000000,leader:1000000000,champion:10000000000};
+const E={
+  channelLeadsPerK:{ad:2.2,social:3.0,influencer:2.6},marketingDiminishing:0.62,
+  brandFromBudgetPerK:0.05,brandDecay:0.04,
+  baseConversion:0.08,qualityConversionWeight:0.4,baseChurn:0.12,satisfactionChurnWeight:0.18,
+  defaultPrice:1200,brandPricePower:0.25,
+  unitCogs:420,inventoryHoldingPerUnit:8,capacityPerEmployee:350,
+  supplyStrategyCost:{lean:0.9,balanced:1.0,robust:1.18},supplyStrategyReliability:{lean:0.82,balanced:0.92,robust:0.99},
+  overheadPerQuarter:40000,
+  salaryBase:90000,salaryMultiplier:{below:0.78,market:1.0,above:1.28},attritionBase:0.08,
+  qualityFromRndPerK:0.018,qualityFromFeature:1.4,qualityDecay:0.03,
+  loanInterestPerQuarter:0.035,raiseFeeRate:0.05,
+  revenueMultiple:4.0,growthValuationWeight:6.0,marginValuationWeight:2.0,
+  skill:{salesConversion:0.5,marketingEfficiency:0.6,financeInterestCut:0.6,leadershipSatisfaction:25,negotiationCogsCut:0.22,aiProductivity:0.4,automationOpexCut:0.3,dataWasteCut:0.5,publicSpeakingRaise:0.3,productivityCapacity:0.35}
+};
+function xpForLevel(l){return Math.round(250*(l-1)*(l-1)+250*(l-1));}
+const norm=s=>clamp(s,0,100)/100;const SK=E.skill;
+const fxE={
+  conversionMul:s=>1+norm(s.sales)*SK.salesConversion,
+  marketingMul:s=>1+norm(s.marketing)*SK.marketingEfficiency,
+  interestRate:s=>E.loanInterestPerQuarter*(1-norm(s.finance)*SK.financeInterestCut),
+  satisfactionBonus:s=>norm(s.leadership)*SK.leadershipSatisfaction,
+  cogsMul:s=>1-norm(s.negotiation)*SK.negotiationCogsCut,
+  capacityMul:s=>1+norm(s.productivity)*SK.productivityCapacity+norm(s.ai)*SK.aiProductivity*0.5,
+  opexMul:s=>1-norm(s.automation)*SK.automationOpexCut,
+  wasteCut:s=>norm(s.dataAnalytics)*SK.dataWasteCut,
+  raiseDilutionMul:s=>1-((norm(s.publicSpeaking)+norm(s.communication))/2)*SK.publicSpeakingRaise
+};
+const diminish=r=>r<=0?0:Math.pow(r/1000,E.marketingDiminishing);
+function deriveStage(v){let st="student";for(const s of STAGE_ORDER)if(v>=STAGE_THRESHOLDS[s])st=s;return st;}
+function makeStartingState(){return{quarter:0,stage:"student",cash:50000,debt:0,equitySold:0,lastRevenue:0,lastProfit:0,brandValue:5,productQuality:20,customerSatisfaction:60,employeeSatisfaction:70,marketShare:0,customers:0,employees:1,inventory:0,valuation:50000,skills:{sales:0,marketing:0,finance:0,leadership:0,negotiation:0,ai:0,automation:0,dataAnalytics:0,communication:0,publicSpeaking:0,productivity:0}};}
+
+const SCENARIOS=[
+  {id:"recession",name:"Recession",emoji:"📉",description:"Spending freezes. Demand and conversion fall.",modifiers:{demandMul:0.7,conversionMul:0.8,arpuMul:0.92}},
+  {id:"boom",name:"Economic Boom",emoji:"📈",description:"Confidence is high — customers buy more at premium prices.",modifiers:{demandMul:1.35,arpuMul:1.1}},
+  {id:"price_war",name:"Competitor Price War",emoji:"⚔️",description:"A rival slashes prices. Hold margin or defend share.",modifiers:{arpuMul:0.82,conversionMul:0.88}},
+  {id:"viral",name:"Viral Marketing Success",emoji:"🔥",description:"A campaign explodes — leads spike this quarter.",modifiers:{demandMul:1.8,brandDelta:6}},
+  {id:"product_failure",name:"Product Failure",emoji:"🐛",description:"A defect ships. Quality and brand take a hit.",modifiers:{qualityDelta:-12,brandDelta:-8,conversionMul:0.9}},
+  {id:"funding_crisis",name:"Funding Crisis",emoji:"🏚️",description:"Capital markets seize up — no raises this quarter.",modifiers:{blockFundraise:true,demandMul:0.9}},
+  {id:"supply_breakdown",name:"Supply Chain Breakdown",emoji:"📦",description:"A supplier fails — capacity is constrained.",modifiers:{capacityMul:0.65,cashShock:-25000}}
+];
+function rollScenario(q){if(q<=1)return null;if(Math.random()>0.45)return null;return SCENARIOS[Math.floor(Math.random()*SCENARIOS.length)];}
+
+function computeValuation(s,prevRev,revenue,profit){
+  const growth=clamp((revenue-prevRev)/Math.max(1,prevRev),-0.5,2);
+  const margin=clamp(profit/Math.max(1,revenue),-0.5,0.6);
+  const multiple=E.revenueMultiple*(1+growth*(E.growthValuationWeight/6))*(1+margin*E.marginValuationWeight);
+  const marketDriven=revenue*4*Math.max(0.5,multiple)*(1+(s.brandValue/100)*0.3)*(1+s.marketShare)+s.cash-s.debt;
+  const floor=s.cash-s.debt+s.customers*1500+s.employees*120000+s.brandValue*2000;
+  return Math.max(Math.round(marketDriven),Math.round(floor),0);
+}
+function advanceQuarter(prev,d,market,scenario,prod){
+  prod=prod||PRODUCT_DEFAULT;
+  const s={...prev,skills:{...prev.skills}};const m=scenario?scenario.modifiers:{};const lines=[];
+  const prevRev=prev.lastRevenue;
+  const mk=d.marketing;
+  const leadGen=diminish(mk.adBudget)*E.channelLeadsPerK.ad+diminish(mk.socialBudget)*E.channelLeadsPerK.social+diminish(mk.influencerBudget)*E.channelLeadsPerK.influencer;
+  const brandBoost=1+s.brandValue/200;
+  const leads=Math.round(leadGen*fxE.marketingMul(s.skills)*brandBoost*(m.demandMul??1)*prod.demandMul);
+  s.brandValue=clamp(s.brandValue*(1-E.brandDecay)+diminish(mk.brandBudget)*E.brandFromBudgetPerK*100+diminish(mk.influencerBudget)*0.6+(m.brandDelta??0),0,100);
+
+  const pr=d.product;
+  s.productQuality=clamp(s.productQuality*(1-E.qualityDecay)+diminish(pr.rndBudget)*E.qualityFromRndPerK*100*prod.rndEffect+pr.newFeatures*E.qualityFromFeature+(pr.aiAdoptionTarget/100)*2+(m.qualityDelta??0),0,100);
+
+  const conversion=clamp(E.baseConversion*fxE.conversionMul(s.skills)*(1+(s.productQuality/100)*E.qualityConversionWeight)*(1+((s.customerSatisfaction-60)/100)*0.5)*(m.conversionMul??1),0.01,0.6);
+  const newCustomersRaw=leads*conversion;
+
+  const op=d.operations;const reliability=E.supplyStrategyReliability[op.supplyStrategy];
+  const capacity=Math.round(s.employees*prod.capacityPerEmployee*fxE.capacityMul(s.skills)*reliability*(m.capacityMul??1));
+  const churnRate=clamp(prod.baseChurn+market.competitionIntensity*0.1-((s.customerSatisfaction-60)/100)*E.satisfactionChurnWeight-(s.productQuality/100)*0.05,0.02,0.5);
+  const churned=Math.round(s.customers*churnRate);const retained=s.customers-churned;
+  const seatsLeft=Math.max(0,capacity-retained);const newCustomers=Math.round(Math.min(newCustomersRaw,seatsLeft));
+  let customersNext=Math.min(retained+newCustomers,market.totalMarketCustomers);
+  const potentialDemand=retained+newCustomersRaw;const fulfilment=clamp(capacity/Math.max(1,potentialDemand),0,1);
+
+  const effectivePrice=d.pricePerUnit*(1+(s.brandValue/100)*prod.brandPower)*(m.arpuMul??1);
+  const revenue=Math.round(customersNext*effectivePrice);
+
+  const marketingSpend=mk.adBudget+mk.socialBudget+mk.influencerBudget+mk.brandBudget;
+  const productionCost=Math.round(op.productionQty*prod.cogs*fxE.cogsMul(s.skills)*E.supplyStrategyCost[op.supplyStrategy]);
+  const unitsSold=customersNext;s.inventory=Math.max(0,Math.round(s.inventory+op.productionQty-unitsSold));
+  const holdingCost=Math.round(s.inventory*E.inventoryHoldingPerUnit*prod.holdingMul*(1-fxE.wasteCut(s.skills)));
+  const salaries=Math.round(s.employees*E.salaryBase*E.salaryMultiplier[d.hr.salaryLevel]*fxE.opexMul(s.skills));
+  const overhead=Math.round(E.overheadPerQuarter*fxE.opexMul(s.skills));const interest=Math.round(s.debt*fxE.interestRate(s.skills));
+  const totalCosts=productionCost+holdingCost+marketingSpend+salaries+d.hr.trainingBudget+d.hr.benefitsBudget+pr.rndBudget+overhead+interest;
+  const profit=revenue-totalCosts;const grossMargin=(revenue-productionCost-holdingCost)/Math.max(1,revenue);
+
+  const fin=d.finance;const raiseAllowed=!m.blockFundraise&&fin.raiseAmount>0&&fin.raiseValuation>0;
+  const raiseNet=raiseAllowed?Math.round(fin.raiseAmount*(1-E.raiseFeeRate)):0;
+  if(raiseAllowed){const dilution=(fin.raiseAmount/(fin.raiseValuation+fin.raiseAmount))*fxE.raiseDilutionMul(s.skills);s.equitySold=clamp(s.equitySold+dilution,0,0.95);
+    lines.push({area:"finance",label:"Raised capital",note:`Raised ₹${fmtK(fin.raiseAmount)} for ${(dilution*100).toFixed(1)}% equity.`});}
+  else if(fin.raiseAmount>0&&m.blockFundraise){lines.push({area:"finance",label:"Raise blocked",note:`Funding markets frozen — the raise couldn't close.`});}
+  s.debt=Math.max(0,s.debt+fin.takeLoan-fin.repayLoan);
+  const hiringCost=Math.max(0,d.hr.hires)*20000;
+  const cashFlow=profit+fin.takeLoan+raiseNet-fin.repayLoan+(m.cashShock??0)-hiringCost;
+  s.cash=Math.max(0,Math.round(s.cash+cashFlow));
+
+  s.employees=Math.max(1,s.employees+d.hr.hires);
+  const perEmpBenefits=d.hr.benefitsBudget/s.employees;const perEmpTraining=d.hr.trainingBudget/s.employees;
+  const workload=customersNext/(s.employees*prod.capacityPerEmployee);
+  s.employeeSatisfaction=clamp(50+(E.salaryMultiplier[d.hr.salaryLevel]-1)*60+Math.min(20,perEmpBenefits/1500)+Math.min(12,perEmpTraining/1500)-Math.max(0,workload-1)*40+fxE.satisfactionBonus(s.skills),0,100);
+  const attrition=clamp(E.attritionBase+(d.hr.salaryLevel==="below"?0.08:0)+Math.max(0,workload-1)*0.15-(s.employeeSatisfaction-60)/100*0.12,0,0.4);
+  const lost=Math.round(s.employees*attrition);s.employees=Math.max(1,s.employees-lost);
+
+  const supportRatio=clamp((s.employees*prod.capacityPerEmployee)/Math.max(1,customersNext),0,2);
+  s.customerSatisfaction=clamp(30+(s.productQuality/100)*35+fulfilment*25+(supportRatio-1)*15,0,100);
+  s.marketShare=customersNext/Math.max(1,market.totalMarketCustomers);
+
+  s.customers=customersNext;s.lastRevenue=revenue;s.lastProfit=profit;s.quarter=prev.quarter+1;
+  const prevValuation=prev.valuation;s.valuation=computeValuation(s,prevRev,revenue,profit);
+  const newStage=deriveStage(s.valuation);const stageChanged=newStage!==prev.stage;
+  s.stage=STAGE_ORDER.indexOf(newStage)>STAGE_ORDER.indexOf(prev.stage)?newStage:prev.stage;
+
+  const cac=marketingSpend/Math.max(1,newCustomers);const ltv=effectivePrice/Math.max(0.02,churnRate);
+  const runwayQuarters=cashFlow>=0?Infinity:s.cash/Math.max(1,-cashFlow);
+  return{state:s,deltas:{revenue:revenue-prevRev,profit:profit-prev.lastProfit,cashFlow,customers:customersNext-prev.customers,valuationChange:s.valuation-prevValuation},
+    metrics:{leads,newCustomers,churnedCustomers:churned,conversionRate:conversion,cac,ltv,capacity,fulfilledDemand:Math.round(fulfilment*100),grossMargin,runwayQuarters},
+    lines,scenario,stageChanged};
+}
+
+/* gamification */
+const FOUNDER_RANKS=[{name:"Beginner",level:1},{name:"Learner",level:3},{name:"Achiever",level:6},{name:"Innovator",level:10},{name:"Entrepreneur",level:15},{name:"Business Leader",level:22},{name:"Billion Champion",level:30}];
+function levelFromXp(xp){let l=1;while(xpForLevel(l+1)<=xp)l++;return l;}
+function rankForLevel(l){let r=FOUNDER_RANKS[0].name;for(const x of FOUNDER_RANKS)if(l>=x.level)r=x.name;return r;}
+function levelProgress(xp){const l=levelFromXp(xp);const b=xpForLevel(l),n=xpForLevel(l+1);return{level:l,into:xp-b,need:n-b,pct:(n-b)>0?(xp-b)/(n-b):1};}
+const COURSE_REWARDS=[
+  {id:"sales",e:"💼",title:"Sales Mastery",xp:500,coins:200,skill:"sales",skillGain:10,perk:"+5% conversion"},
+  {id:"marketing",e:"📣",title:"Marketing Engine",xp:500,coins:200,skill:"marketing",skillGain:10,perk:"+15% lead efficiency"},
+  {id:"finance",e:"📊",title:"Finance & Cash Flow",xp:600,coins:250,skill:"finance",skillGain:12,perk:"Cheaper debt & raises"},
+  {id:"leadership",e:"🧭",title:"Leadership",xp:550,coins:220,skill:"leadership",skillGain:11,perk:"Happier teams"},
+  {id:"negotiation",e:"🤝",title:"Negotiation",xp:450,coins:180,skill:"negotiation",skillGain:10,perk:"Lower supplier costs"},
+  {id:"ai",e:"🧠",title:"AI for Business",xp:700,coins:300,skill:"ai",skillGain:14,perk:"Productivity + quality"},
+  {id:"automation",e:"⚙️",title:"Automation",xp:500,coins:200,skill:"automation",skillGain:10,perk:"Lower operating costs"},
+  {id:"dataAnalytics",e:"📈",title:"Data Analytics",xp:550,coins:220,skill:"dataAnalytics",skillGain:11,perk:"Less inventory waste"},
+  {id:"communication",e:"💬",title:"Communication",xp:400,coins:160,skill:"communication",skillGain:9,perk:"Less dilution"},
+  {id:"publicSpeaking",e:"🎤",title:"Public Speaking",xp:450,coins:180,skill:"publicSpeaking",skillGain:10,perk:"Stronger raises"},
+  {id:"productivity",e:"⚡",title:"Productivity",xp:400,coins:160,skill:"productivity",skillGain:9,perk:"More capacity/employee"}
+];
+const SKILL_BRANCHES={Business:["sales","marketing","finance","leadership","negotiation"],Technology:["ai","automation","dataAnalytics"],Personal:["communication","publicSpeaking","productivity"]};
+const SKILL_LABEL={sales:"Sales",marketing:"Marketing",finance:"Finance",leadership:"Leadership",negotiation:"Negotiation",ai:"AI",automation:"Automation",dataAnalytics:"Data Analytics",communication:"Communication",publicSpeaking:"Public Speaking",productivity:"Productivity"};
+const BADGES=[
+  {id:"first_profit",e:"💵",n:"In the Black",d:"First profit",test:c=>c.bestProfit>0},
+  {id:"scholar",e:"📚",n:"Lifelong Learner",d:"1 course",test:c=>c.coursesCompleted>=1},
+  {id:"rising",e:"⭐",n:"Rising Star",d:"Level 6",test:c=>c.level>=6},
+  {id:"crore",e:"👑",n:"Crorepati",d:"₹1Cr value",test:c=>c.valuation>=10000000},
+  {id:"thousand",e:"👥",n:"Thousand Club",d:"1000 customers",test:c=>c.customers>=1000},
+  {id:"founder",e:"💡",n:"Founder",d:"Startup stage",test:c=>STAGE_ORDER.indexOf(c.stage)>=2},
+  {id:"diversify",e:"🛍️",n:"Diversified",d:"Run 2+ products",test:c=>(c.productLines||1)>=2},
+  {id:"leader",e:"🌍",n:"Global Leader",d:"Leader stage",test:c=>STAGE_ORDER.indexOf(c.stage)>=4},
+  {id:"champion",e:"🏆",n:"Billion Champion",d:"₹1000Cr value",test:c=>c.valuation>=10000000000}
+];
+function weakestSkill(sk){let w="sales",min=Infinity;for(const k in sk)if(sk[k]<min){min=sk[k];w=k;}return w;}
+
+/* mentor analyzer */
+function analyzeQuarter(r){
+  const s=r.state,me=r.metrics,findings=[];
+  if(r.deltas.cashFlow<0&&me.runwayQuarters<3&&me.runwayQuarters!==Infinity)
+    findings.push({sev:"critical",e:"🚨",title:"Cash runway is dangerously short",insight:`Only ~${me.runwayQuarters.toFixed(1)} quarters of runway left. Cut spend or raise now.`,course:"finance"});
+  if(me.newCustomers>0&&me.cac>me.ltv)
+    findings.push({sev:"warning",e:"⚠️",title:"You pay more to acquire than customers are worth",insight:`CAC ₹${Math.round(me.cac)} > LTV ₹${Math.round(me.ltv)}. Every new customer loses money.`,course:"marketing"});
+  if(me.conversionRate<0.06)
+    findings.push({sev:"warning",e:"⚠️",title:"Low conversion rate",insight:`Only ${(me.conversionRate*100).toFixed(1)}% of leads convert. Quality and sales skill matter more than more leads.`,course:"sales"});
+  if(me.fulfilledDemand<90)
+    findings.push({sev:"warning",e:"⚠️",title:"Demand is outrunning capacity",insight:`You served only ${me.fulfilledDemand}% of demand. Grow capacity (hire/automate) alongside marketing.`,course:"dataAnalytics"});
+  if(s.employeeSatisfaction<50)
+    findings.push({sev:"warning",e:"⚠️",title:"Your team is unhappy",insight:`Employee satisfaction ${Math.round(s.employeeSatisfaction)}/100 — expect attrition. Pay, benefits and workload drive retention.`,course:"leadership"});
+  if(me.churnedCustomers>me.newCustomers&&s.customers>0)
+    findings.push({sev:"warning",e:"⚠️",title:"Losing customers faster than winning them",insight:`Churn (${me.churnedCustomers}) beat new (${me.newCustomers}). Fix the leaky bucket before pouring in more.`,course:"ai"});
+  if(r.deltas.profit>0&&r.deltas.revenue>0)
+    findings.push({sev:"good",e:"✅",title:"Profitable growth",insight:`Revenue and profit both grew — the durable kind of progress investors pay a premium for.`,course:null});
+  const ord={critical:0,warning:1,good:2};findings.sort((a,b)=>ord[a.sev]-ord[b.sev]);
+  const top=findings.find(f=>f.sev!=="good")||null;
+  const headline=top?`Q${s.quarter}: focus on ${top.title.toLowerCase()}.`:`Q${s.quarter}: solid quarter — keep compounding.`;
+  return{quarter:s.quarter,headline,findings,top};
+}
+
+/* leaderboard */
+function billionScore(e){const v=Math.log10(Math.max(10,e.valuation))*1000;const l=e.xp*0.5+e.coursesCompleted*250;const p=e.profit>0?Math.log10(e.profit+1)*300:0;return Math.round(v+l+p);}
+function rankLeaderboard(entries,metric,scope,scopeId){
+  const f=entries.filter(e=>scope==="global"?true:scope==="college"?e.collegeId===scopeId:e.teamId===scopeId);
+  const scored=f.map(e=>({...e,billionScore:billionScore(e)}));
+  const key=e=>metric==="billionScore"?e.billionScore:e[metric];
+  scored.sort((a,b)=>key(b)-key(a));scored.forEach((e,i)=>e.rank=i+1);return scored;
+}
+
+/* =====================================================================
+   APP
+   ===================================================================== */
+const AVATARS=["🧑‍💼","👩‍💼","🧑‍🚀","👨‍🎓","👩‍🔬","🧕","🧑‍🎨","🦊"];let chosenAvatar=AVATARS[0];
+/* PRODUCT / INDUSTRY CATALOG — each reconfigures the simulation economics */
+const PRODUCTS=[
+  {id:"phone",e:"📱",name:"Smartphones",tagline:"High-ticket hardware empire",vibe:"High price & cost, brand-driven, capital heavy.",cogs:5000,basePrice:14000,priceMin:8000,priceMax:30000,prodMax:3000,capacityPerEmployee:180,marketSize:3000000,baseChurn:0.15,brandPower:0.4,rndEffect:1.3,holdingMul:1.3,prodLabel:"Units manufactured",demandMul:0.85},
+  {id:"food",e:"🍔",name:"Food & Restaurant",tagline:"High-volume, perishable, fast",vibe:"Cheap & high-volume, but perishable stock & fussy diners.",cogs:60,basePrice:280,priceMin:120,priceMax:700,prodMax:60000,capacityPerEmployee:420,marketSize:8000000,baseChurn:0.25,brandPower:0.2,rndEffect:0.8,holdingMul:2.6,prodLabel:"Meals prepared",demandMul:1.4},
+  {id:"saas",e:"💻",name:"SaaS / App",tagline:"Scalable, sticky, high-margin",vibe:"Near-zero cost, very low churn, scales fast. R&D matters.",cogs:8,basePrice:1500,priceMin:400,priceMax:4000,prodMax:20000,capacityPerEmployee:1200,marketSize:6000000,baseChurn:0.06,brandPower:0.25,rndEffect:1.45,holdingMul:0,prodLabel:"Licenses provisioned",demandMul:1.0},
+  {id:"fashion",e:"👗",name:"Fashion & Apparel",tagline:"Brand is everything",vibe:"Brand drives price; trends churn fast & stock piles up.",cogs:300,basePrice:1800,priceMin:600,priceMax:5000,prodMax:30000,capacityPerEmployee:340,marketSize:5000000,baseChurn:0.3,brandPower:0.48,rndEffect:0.9,holdingMul:1.7,prodLabel:"Garments produced",demandMul:1.1},
+  {id:"edtech",e:"🎓",name:"EdTech",tagline:"Learning at scale",vibe:"Scalable, sticky learning — the Billion Tools way.",cogs:25,basePrice:1400,priceMin:500,priceMax:3500,prodMax:30000,capacityPerEmployee:900,marketSize:7000000,baseChurn:0.1,brandPower:0.3,rndEffect:1.25,holdingMul:0.1,prodLabel:"Courses delivered",demandMul:1.1},
+  {id:"coffee",e:"☕",name:"Coffee / FMCG",tagline:"Daily habit, thin margins",vibe:"Huge volume, low price, repeat purchase. Ops matter.",cogs:45,basePrice:220,priceMin:120,priceMax:450,prodMax:80000,capacityPerEmployee:380,marketSize:9000000,baseChurn:0.18,brandPower:0.32,rndEffect:0.85,holdingMul:1.3,prodLabel:"Cups served",demandMul:1.5},
+  {id:"agency",e:"🤖",name:"AI Agency",tagline:"High-value B2B services",vibe:"Few clients, huge tickets, people-heavy. Low volume.",cogs:1500,basePrice:25000,priceMin:8000,priceMax:80000,prodMax:1000,capacityPerEmployee:55,marketSize:600000,baseChurn:0.08,brandPower:0.35,rndEffect:1.1,holdingMul:0,prodLabel:"Projects delivered",demandMul:0.8},
+  {id:"ecom",e:"🛒",name:"E-Commerce",tagline:"Marketplace at scale",vibe:"Broad market, logistics-heavy, moderate margins.",cogs:250,basePrice:1200,priceMin:400,priceMax:3500,prodMax:40000,capacityPerEmployee:520,marketSize:7500000,baseChurn:0.2,brandPower:0.26,rndEffect:1.0,holdingMul:1.4,prodLabel:"Orders fulfilled",demandMul:1.2}
+];
+const PRODUCT_DEFAULT={id:"generic",e:"📦",name:"Generic Product",tagline:"",vibe:"",cogs:E.unitCogs,basePrice:1300,priceMin:500,priceMax:5000,prodMax:20000,capacityPerEmployee:E.capacityPerEmployee,marketSize:5000000,baseChurn:E.baseChurn,brandPower:E.brandPricePower,rndEffect:1,holdingMul:1,prodLabel:"Production qty",demandMul:1};
+function getProduct(id){return PRODUCTS.find(p=>p.id===id)||PRODUCT_DEFAULT;}
+const MARKET={totalMarketCustomers:5000000,economyIndex:1,competitionIntensity:0.4};
+const SEASON={e:"🤖",n:"AI Boom Season",d:"AI & automation skills are especially powerful this season."};
+const RIVALS=[
+  {userId:"r1",name:"Vikram R.",av:"🧑‍🚀",collegeId:"vit",teamId:"t2",valuation:2400000000,revenue:60000000,profit:9000000,xp:14200,coursesCompleted:9},
+  {userId:"r2",name:"Sofia M.",av:"👩‍💼",collegeId:"iim",teamId:"t1",valuation:880000000,revenue:22000000,profit:3000000,xp:9800,coursesCompleted:11},
+  {userId:"r3",name:"Dev Patel",av:"👨‍🎓",collegeId:"vit",teamId:"t1",valuation:310000000,revenue:9000000,profit:1200000,xp:7100,coursesCompleted:6},
+  {userId:"r4",name:"Lina K.",av:"🧕",collegeId:"nit",teamId:"t2",valuation:120000000,revenue:5000000,profit:600000,xp:5400,coursesCompleted:8},
+  {userId:"r5",name:"Marco T.",av:"🧑‍🎨",collegeId:"vit",teamId:"t1",valuation:42000000,revenue:1800000,profit:200000,xp:3900,coursesCompleted:4},
+  {userId:"r6",name:"Aria S.",av:"👩‍🔬",collegeId:"iim",teamId:"t2",valuation:11000000,revenue:800000,profit:100000,xp:2600,coursesCompleted:5},
+  {userId:"r7",name:"Noah B.",av:"🦊",collegeId:"vit",teamId:"t1",valuation:3800000,revenue:300000,profit:40000,xp:1500,coursesCompleted:2}
+];
+
+let state=makeStartingState();state.activeProduct=null;state.productLines=[];
+let progress={name:"Founder",avatar:"🧑‍💼",xp:0,coins:0,streakDays:1,badges:[],coursesDone:0,bestProfit:0,courses:{},mentorStyle:"coach",collegeId:"vit",teamId:"t1"};
+let hist=[{q:0,revenue:0,profit:0,valuation:50000}];
+let currentScenario=null;
+let lbScope="global",lbMetric="billionScore";
+let dec=defaultDecisions();
+function defaultDecisions(){return{
+  marketing:{adBudget:15000,socialBudget:15000,influencerBudget:5000,brandBudget:10000},
+  finance:{takeLoan:0,repayLoan:0,raiseAmount:0,raiseValuation:1000000},
+  operations:{productionQty:200,inventoryTarget:100,supplyStrategy:"balanced"},
+  hr:{hires:0,trainingBudget:5000,salaryLevel:"market",benefitsBudget:5000},
+  product:{rndBudget:10000,newFeatures:1,aiAdoptionTarget:30},
+  pricePerUnit:1300
+};}
+
+/* helpers */
+function fmt(n){n=Math.round(n);const neg=n<0;n=Math.abs(n);let o;if(n>=10000000)o=(n/10000000).toFixed(n%10000000?1:0)+"Cr";else if(n>=100000)o=(n/100000).toFixed(n%100000?1:0)+"L";else if(n>=1000)o=(n/1000).toFixed(n%1000?1:0)+"K";else o=String(n);return(neg?"-":"")+o;}
+function fmtK(n){return fmt(n);}
+function money(n){return"₹"+fmt(n);}
+function numf(n){return n>=1000?fmt(n):String(Math.round(n));}
+function animateValue(el,to,f){const from=parseFloat(el.dataset.v||0);if(from===to){el.textContent=f(to);return;}el.dataset.v=to;const st=performance.now(),dur=700;function step(now){const p=Math.min((now-st)/dur,1),e=1-Math.pow(1-p,3);el.textContent=f(from+(to-from)*e);if(p<1)requestAnimationFrame(step);}requestAnimationFrame(step);}
+
+/* onboarding */
+function buildAvatars(){const w=document.getElementById("avatars");w.innerHTML="";AVATARS.forEach((a,i)=>{const d=document.createElement("div");d.className="av"+(i===0?" sel":"");d.textContent=a;d.onclick=()=>{document.querySelectorAll(".av").forEach(x=>x.classList.remove("sel"));d.classList.add("sel");chosenAvatar=a;};w.appendChild(d);});}
+function showOnb(){document.getElementById("onb-1").style.display="none";document.getElementById("onb-2").classList.add("show");document.getElementById("nameInput").focus();}
+let chosenProduct=null;
+function showProducts(){document.getElementById("onb-2").classList.remove("show");document.getElementById("onb-2").style.display="none";document.getElementById("onb-3").classList.add("show");renderProductChoices();}
+function renderProductChoices(){document.getElementById("prodGrid").innerHTML=PRODUCTS.map(p=>`<div class="prodcard ${chosenProduct===p.id?'sel':''}" onclick="pickProduct('${p.id}')"><div class="pe">${p.e}</div><div class="pn">${p.name}</div><div class="pt">${p.vibe}</div><div class="pm">Cost ${money(p.cogs)} · Price ${money(p.basePrice)}</div></div>`).join("");}
+function pickProduct(id){chosenProduct=id;renderProductChoices();const b=document.getElementById("startBtn");b.disabled=false;b.style.opacity="1";}
+function startGame(){if(!chosenProduct)chosenProduct="saas";
+  progress.name=document.getElementById("nameInput").value.trim()||"Founder";progress.avatar=chosenAvatar;
+  state.activeProduct=chosenProduct;state.productLines=[chosenProduct];
+  const p=getProduct(chosenProduct);dec.pricePerUnit=p.basePrice;dec.operations.productionQty=Math.round(p.prodMax*0.02)+50;
+  document.getElementById("splash").classList.add("hide");document.getElementById("app").classList.add("show");
+  currentScenario=rollScenario(state.quarter+1);
+  renderAll();mentorInit();
+  setTimeout(()=>{progress.coins+=100;toast("🪙","Daily reward","+100 coins");renderInfo();},700);}
+
+function nav(v){document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));document.getElementById("view-"+v).classList.add("active");document.querySelectorAll("[data-view]").forEach(x=>x.classList.toggle("active",x.dataset.view===v));if(v==="decide")buildDecisionBoard();}
+
+/* render */
+function renderAll(){renderStats();renderInfo();renderJourney();renderLevel();renderCharts();renderSeason();renderCourses();renderSkillTree();renderBadges();renderLeaderboard();
+  document.getElementById("chipAv").textContent=progress.avatar;document.getElementById("greet").textContent="Welcome, "+progress.name.split(" ")[0];
+  document.getElementById("greetSub").textContent="Quarter "+(state.quarter+1)+" · "+STAGE_META[state.stage].n;
+  document.getElementById("ctaTitle").textContent="Ready for Quarter "+(state.quarter+1);
+  document.getElementById("dbQuarter").textContent=state.quarter+1;}
+function renderStats(){animateValue(document.getElementById("sCash"),state.cash,money);animateValue(document.getElementById("sVal"),state.valuation,money);animateValue(document.getElementById("sXP"),progress.xp,numf);animateValue(document.getElementById("sCust"),state.customers,numf);}
+function renderInfo(){const _p=getProduct(state.activeProduct);document.getElementById("iProduct").textContent=_p.e+" "+_p.name;document.getElementById("iQuarter").textContent=state.quarter+1;document.getElementById("iStage").textContent=STAGE_META[state.stage].n;document.getElementById("iShare").textContent=(state.marketShare*100).toFixed(2)+"%";document.getElementById("iCoins").textContent=numf(progress.coins);document.getElementById("iRev").textContent=money(state.lastRevenue);document.getElementById("iProfit").textContent=money(state.lastProfit);
+  document.getElementById("chipLvl").textContent="LEVEL "+levelFromXp(progress.xp);document.getElementById("chipRank").textContent=rankForLevel(levelFromXp(progress.xp));}
+function renderSeason(){document.getElementById("seasonBanner").innerHTML=`<div class="se">${SEASON.e}</div><div class="si"><h4>${SEASON.n}</h4><p>${SEASON.d}</p></div><div class="tag2">LIVE EVENT</div>`;}
+function renderJourney(){const cur=STAGE_ORDER.indexOf(state.stage);document.getElementById("journey").innerHTML=STAGE_ORDER.map((id,i)=>{const cls=i<cur?"done":(i===cur?"cur":"");const pin=i<cur?"✓":(i===cur?"📍":"🔒");return`<div class="stagebox ${cls}"><div class="pin">${pin}</div><div class="se">${STAGE_META[id].e}</div><div class="sn">${STAGE_META[id].n}</div></div>`;}).join("");}
+function renderLevel(){const lp=levelProgress(progress.xp);document.getElementById("ringFill").style.strokeDashoffset=289-289*lp.pct;document.getElementById("ringLvl").textContent=lp.level;document.getElementById("rankBig").textContent=rankForLevel(lp.level);document.getElementById("xpToNext").textContent=lp.into+" / "+lp.need+" XP to level "+(lp.level+1);document.getElementById("xpBar").style.width=lp.pct*100+"%";document.getElementById("skillSummary").textContent="Skills: "+Object.values(state.skills).filter(x=>x>0).length+" / 11";}
+
+function pointsFor(arr,min,max,w,h){const span=max-min||1;return arr.map((v,i)=>`${(i/Math.max(1,arr.length-1))*w},${h-((v-min)/span)*h}`).join(" ");}
+function renderCharts(){
+  const last=hist.slice(-10);const w=340,h=140;
+  const revs=last.map(p=>p.revenue),profs=last.map(p=>p.profit);
+  const all=revs.concat(profs);const min=Math.min(0,...all),max=Math.max(1,...all);
+  const rp=document.getElementById("chartRP");
+  const zeroY=h-((0-min)/((max-min)||1))*h;
+  rp.innerHTML=`<line x1="0" y1="${zeroY}" x2="${w}" y2="${zeroY}" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+    <polyline points="${pointsFor(revs,min,max,w,h)}" fill="none" stroke="var(--emerald)" stroke-width="2.5"/>
+    <polyline points="${pointsFor(profs,min,max,w,h)}" fill="none" stroke="var(--gold)" stroke-width="2.5"/>`;
+  const vals=last.map(p=>p.valuation);const vmin=Math.min(...vals),vmax=Math.max(...vals)*1.05||1;
+  const vp=pointsFor(vals,vmin,vmax,w,h);
+  document.getElementById("chartVal").innerHTML=`<defs><linearGradient id="vg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9b8cff" stop-opacity=".35"/><stop offset="1" stop-color="#9b8cff" stop-opacity="0"/></linearGradient></defs>
+    <polygon points="0,${h} ${vp} ${w},${h}" fill="url(#vg)"/><polyline points="${vp}" fill="none" stroke="var(--violet)" stroke-width="2.5"/>`;
+}
+
+/* decision board */
+function setDec(path,val){const k=path.split(".");let o=dec;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=+val;updateDecFooter();}
+function setSeg(path,val,group){const k=path.split(".");let o=dec;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=val;document.querySelectorAll(`[data-seg="${group}"] button`).forEach(b=>b.classList.toggle("on",b.dataset.v===val));updateDecFooter();}
+function stepDec(path,delta,min,max){const k=path.split(".");let o=dec;for(let i=0;i<k.length-1;i++)o=o[k[i]];let v=clamp(o[k[k.length-1]]+delta,min,max);o[k[k.length-1]]=v;document.getElementById("sv_"+path.replace(/\./g,"_")).textContent=v;updateDecFooter();}
+let SLIDER_FMT={};
+function slider(label,path,min,max,step,fmtFn){const id="sl_"+path.replace(/\./g,"_");SLIDER_FMT[id]=fmtFn;const v=getDec(path);return`<div class="ctrl"><div class="cl"><span>${label}</span><span class="cv" id="${id}v">${fmtFn(v)}</span></div><input class="rng" type="range" min="${min}" max="${max}" step="${step}" value="${v}" oninput="onSlide('${id}','${path}',this.value)"></div>`;}
+function onSlide(id,path,val){setDec(path,val);const el=document.getElementById(id+"v");if(el&&SLIDER_FMT[id])el.textContent=SLIDER_FMT[id](+val);}
+function getDec(path){const k=path.split(".");let o=dec;for(const x of k)o=o[x];return o;}
+function seg(label,path,opts,group){const cur=getDec(path);return`<div class="ctrl"><div class="cl"><span>${label}</span></div><div class="seg" data-seg="${group}">${opts.map(o=>`<button class="${o.v===cur?'on':''}" data-v="${o.v}" onclick="setSeg('${path}','${o.v}','${group}')">${o.label}</button>`).join("")}</div></div>`;}
+function stepper(label,path,min,max){const id=path.replace(/\./g,"_");return`<div class="ctrl"><div class="cl"><span>${label}</span></div><div class="step"><button onclick="stepDec('${path}',-1,${min},${max})">−</button><span class="sv" id="sv_${id}">${getDec(path)}</span><button onclick="stepDec('${path}',1,${min},${max})">+</button></div></div>`;}
+function buildDecisionBoard(){
+  const prod=getProduct(state.activeProduct);
+  const cashMax=Math.max(100000,Math.round(state.cash*1.5/1000)*1000);
+  const rupee=v=>"₹"+fmt(v);const plain=v=>String(v);const pct=v=>v+"%";
+  const priceStep=Math.max(10,Math.round((prod.priceMax-prod.priceMin)/100));
+  const prodStep=Math.max(10,Math.round(prod.prodMax/200));
+  // scenario banner
+  const sc=currentScenario;const sb=document.getElementById("scenBan");
+  if(sc){const good=["boom","viral"].includes(sc.id);sb.className="scenban "+(good?"good":"warn");sb.innerHTML=`<div class="xe">${sc.emoji}</div><div class="xt"><h4>This quarter: ${sc.name}</h4><p>${sc.description} Plan accordingly.</p></div>`;}
+  else{sb.className="scenban";sb.innerHTML=`<div class="xe">🌤️</div><div class="xt"><h4>Calm quarter ahead</h4><p>No major market events forecast — a good time to invest in growth.</p></div>`;}
+
+  const productCard=`<div class="card dept" style="grid-column:1/-1"><div class="dh"><div class="de">${prod.e}</div><div><h4>Product Line: ${prod.name}</h4><p>${prod.tagline}</p></div><button class="btn-sm go" style="margin-left:auto" onclick="openProductPicker()">🚀 Launch / Switch Product</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)">
+      <span class="pill2">Unit cost <b style="color:var(--ink)">${money(prod.cogs)}</b></span>
+      <span class="pill2">Price range <b style="color:var(--ink)">₹${fmt(prod.priceMin)}–${fmt(prod.priceMax)}</b></span>
+      <span class="pill2">Market <b style="color:var(--ink)">${fmt(prod.marketSize)}</b></span>
+      <span class="pill2">Base churn <b style="color:var(--ink)">${Math.round(prod.baseChurn*100)}%</b></span>
+      <span class="pill2">Brand power <b style="color:var(--ink)">${Math.round(prod.brandPower*100)}%</b></span>
+      <span class="pill2">Product lines <b style="color:var(--gold)">${state.productLines.length}</b></span>
+    </div></div>`;
+
+  document.getElementById("decGrid").innerHTML=productCard+`
+  <div class="card dept"><div class="dh"><div class="de">📣</div><div><h4>Marketing</h4><p>Budgets → leads & brand</p></div></div>
+    ${slider("Advertising","marketing.adBudget",0,cashMax,1000,rupee)}
+    ${slider("Social media","marketing.socialBudget",0,cashMax,1000,rupee)}
+    ${slider("Influencer","marketing.influencerBudget",0,cashMax,1000,rupee)}
+    ${slider("Brand building","marketing.brandBudget",0,cashMax,1000,rupee)}</div>
+  <div class="card dept"><div class="dh"><div class="de">💰</div><div><h4>Finance</h4><p>Loans, raises → cash flow</p></div></div>
+    ${slider("Take loan","finance.takeLoan",0,5000000,50000,rupee)}
+    ${slider("Repay loan","finance.repayLoan",0,2000000,25000,rupee)}
+    ${slider("Raise capital","finance.raiseAmount",0,10000000,100000,rupee)}
+    ${slider("Price / customer","pricePerUnit",prod.priceMin,prod.priceMax,priceStep,rupee)}</div>
+  <div class="card dept"><div class="dh"><div class="de">🏭</div><div><h4>Operations</h4><p>Capacity & supply</p></div></div>
+    ${slider(prod.prodLabel,"operations.productionQty",0,prod.prodMax,prodStep,plain)}
+    ${seg("Supply strategy","operations.supplyStrategy",[{v:"lean",label:"Lean"},{v:"balanced",label:"Balanced"},{v:"robust",label:"Robust"}],"supply")}</div>
+  <div class="card dept"><div class="dh"><div class="de">👥</div><div><h4>Human Resources</h4><p>Team & satisfaction</p></div></div>
+    ${stepper("Hires this quarter","hr.hires",-10,50)}
+    ${seg("Salary level","hr.salaryLevel",[{v:"below",label:"Below"},{v:"market",label:"Market"},{v:"above",label:"Above"}],"salary")}
+    ${slider("Training budget","hr.trainingBudget",0,200000,5000,rupee)}
+    ${slider("Benefits budget","hr.benefitsBudget",0,200000,5000,rupee)}</div>
+  <div class="card dept"><div class="dh"><div class="de">🔬</div><div><h4>Product</h4><p>R&D → quality</p></div></div>
+    ${slider("R&D budget","product.rndBudget",0,cashMax,1000,rupee)}
+    ${stepper("New features","product.newFeatures",0,5)}
+    ${slider("AI adoption","product.aiAdoptionTarget",0,100,5,pct)}</div>
+  <div class="card dept"><div class="dh"><div class="de">🤖</div><div><h4>Mentor tip</h4><p>Targeted to your weakest area</p></div></div>
+    <p style="font-size:13px;color:var(--muted);line-height:1.6" id="dbTip"></p></div>`;
+  const w=weakestSkill(state.skills);const c=COURSE_REWARDS.find(x=>x.skill===w);
+  document.getElementById("dbTip").innerHTML=`Running <b style="color:var(--ink)">${prod.name}</b> ${prod.e} — ${prod.vibe} Your weakest skill is <b style="color:var(--cyan)">${SKILL_LABEL[w]}</b>; the <b style="color:var(--violet)">${c.title}</b> course would boost it.`;
+  updateDecFooter();
+}
+function openProductPicker(){
+  const cost=launchCost();
+  const rows=PRODUCTS.map(p=>{const owned=state.productLines.includes(p.id);const active=state.activeProduct===p.id;
+    const btn=active?`<span style="color:var(--emerald);font-weight:700;font-size:12px">✓ Active</span>`
+      :owned?`<button class="btn-sm" onclick="setActiveProduct('${p.id}')">Set active</button>`
+      :`<button class="btn-sm go" onclick="launchProduct('${p.id}')">Launch · ${money(cost)}</button>`;
+    return `<div class="opt" style="display:flex;align-items:center;gap:12px;cursor:default"><div style="font-size:26px">${p.e}</div><div style="flex:1"><div class="ol">${p.name}</div><div class="od">${p.vibe}</div><div style="font-size:11px;color:var(--muted);margin-top:4px">Cost ${money(p.cogs)} · Price ₹${fmt(p.priceMin)}–${fmt(p.priceMax)} · Churn ${Math.round(p.baseChurn*100)}%</div></div>${btn}</div>`;}).join("");
+  showModal(`<div class="me">🚀</div><h3>Products</h3><div class="scn">Switch to an owned product for free, or launch a new one (${money(cost)}) to <b>diversify</b>: more products grow your market, lift demand and lower churn.</div>${rows}<button class="btn-sm" style="width:100%;margin-top:6px;padding:13px" onclick="closeModal()">Close</button>`);
+}
+function launchCost(){return Math.max(50000,Math.round(state.valuation*0.05/1000)*1000);}
+function launchProduct(id){const cost=launchCost();if(state.cash<cost){toast("⚠️","Not enough cash","Need "+money(cost)+" to launch");return;}
+  const p=getProduct(id);state.cash-=cost;state.productLines.push(id);state.activeProduct=id;
+  state.productQuality=Math.max(15,Math.round(state.productQuality*0.7)); // new product starts immature
+  dec.pricePerUnit=p.basePrice;dec.operations.productionQty=Math.round(p.prodMax*0.02)+50;
+  progress.xp+=200;progress.coins+=150;
+  closeModal();toast(p.e,"Product launched!",p.name+" · now "+state.productLines.length+" lines");
+  renderAll();renderInfo();buildDecisionBoard();
+  setTimeout(()=>addMsg(mtone(`🚀 You launched <b>${p.name}</b>! It plays differently — ${p.vibe} A new product starts with lower quality, so invest R&D early. More products means a bigger market and steadier revenue.`)),400);}
+function setActiveProduct(id){const p=getProduct(id);state.activeProduct=id;dec.pricePerUnit=clamp(dec.pricePerUnit,p.priceMin,p.priceMax)||p.basePrice;
+  closeModal();toast(p.e,"Switched product",p.name+" is now active");renderInfo();buildDecisionBoard();}
+function updateDecFooter(){
+  const m=dec.marketing;const opSpend=m.adBudget+m.socialBudget+m.influencerBudget+m.brandBudget+dec.product.rndBudget+dec.hr.trainingBudget+dec.hr.benefitsBudget+Math.max(0,dec.hr.hires)*20000+dec.operations.productionQty*getProduct(state.activeProduct).cogs+dec.finance.repayLoan;
+  const finIn=dec.finance.takeLoan+(dec.finance.raiseAmount>0?Math.round(dec.finance.raiseAmount*0.95):0);
+  document.getElementById("fCash").textContent=money(state.cash);
+  document.getElementById("fSpend").textContent=money(opSpend);
+  document.getElementById("fFin").textContent=money(finIn);
+}
+
+/* run quarter */
+function runQuarter(){
+  const prod=getProduct(state.activeProduct);
+  const mkt={...MARKET,totalMarketCustomers:Math.round(prod.marketSize*(1+0.15*(state.productLines.length-1)))};
+  const result=advanceQuarter(state,dec,mkt,currentScenario,prod);
+  const beforeLevel=levelFromXp(progress.xp);const beforeStage=state.stage;
+  state=result.state;
+  hist.push({q:state.quarter,revenue:state.lastRevenue,profit:state.lastProfit,valuation:state.valuation});
+  // XP & coins from running a quarter
+  const qXp=80+(result.deltas.profit>0?120:0)+Math.min(220,Math.max(0,Math.round(result.deltas.customers*2)));
+  progress.xp+=qXp;progress.coins+=60+(result.deltas.profit>0?60:0);
+  progress.bestProfit=Math.max(progress.bestProfit,state.lastProfit);
+  // badges
+  const ctx={level:levelFromXp(progress.xp),valuation:state.valuation,customers:state.customers,coursesCompleted:progress.coursesDone,exits:0,bestProfit:progress.bestProfit,stage:state.stage,productLines:state.productLines.length};
+  BADGES.forEach(b=>{if(b.test(ctx)&&!progress.badges.includes(b.id)){progress.badges.push(b.id);setTimeout(()=>toast(b.e,"Badge unlocked!",b.n),300);}});
+  const review=analyzeQuarter(result);
+  toast("📊","Quarter "+state.quarter+" complete","+"+qXp+" XP · "+money(state.lastProfit)+" profit");
+  // next scenario heads-up
+  currentScenario=rollScenario(state.quarter+1);
+  renderAll();renderInfo();
+  showReview(result,review);
+  if(levelFromXp(progress.xp)>beforeLevel)setTimeout(()=>celebrateLevel(levelFromXp(progress.xp)),300);
+  if(state.stage!==beforeStage)setTimeout(()=>celebrateStage(state.stage),500);
+  // mentor chat summary
+  setTimeout(()=>{addMsg(mtone(review.headline+(review.top?" "+review.top.insight:"")),"m",review.top&&review.top.course?COURSE_REWARDS.find(c=>c.id===review.top.course).title+" on Billion Tools":null);},400);
+}
+function showReview(result,review){
+  const me=result.metrics;
+  const sevColor={critical:"var(--coral)",warning:"var(--gold)",good:"var(--emerald)"};
+  const findings=review.findings.map(f=>`<div class="finding" style="--c:${sevColor[f.sev]}"><div class="fe">${f.e}</div><div><div class="ft">${f.title}</div><div class="fi">${f.insight}</div>${f.course?`<div class="fc" onclick="closeModal();nav('learn')">🎓 Take ${COURSE_REWARDS.find(c=>c.id===f.course).title} →</div>`:""}</div></div>`).join("");
+  const scn=result.scenario?`<div class="scn" style="color:var(--gold)">${result.scenario.emoji} ${result.scenario.name}: ${result.scenario.description}</div>`:"";
+  const runway=me.runwayQuarters===Infinity?"∞":me.runwayQuarters.toFixed(1);
+  showModal(`<div class="me">🤖</div><h3>Quarter ${result.state.quarter} Review</h3>
+    <div class="scn">${review.headline}</div>${scn}
+    <div class="rev-metrics">
+      <div class="rm"><div class="l">REVENUE</div><div class="v">${money(result.state.lastRevenue)}</div></div>
+      <div class="rm"><div class="l">PROFIT</div><div class="v" style="color:${result.state.lastProfit>=0?'var(--emerald)':'var(--coral)'}">${money(result.state.lastProfit)}</div></div>
+      <div class="rm"><div class="l">VALUATION</div><div class="v" style="color:var(--gold)">${money(result.state.valuation)}</div></div>
+      <div class="rm"><div class="l">CONVERSION</div><div class="v">${(me.conversionRate*100).toFixed(1)}%</div></div>
+      <div class="rm"><div class="l">FULFILMENT</div><div class="v">${me.fulfilledDemand}%</div></div>
+      <div class="rm"><div class="l">RUNWAY (q)</div><div class="v">${runway}</div></div>
+    </div>
+    ${findings}
+    <button class="btn btn-primary" onclick="closeModal()">Got it 🚀</button>`);
+}
+
+/* learn / skills */
+function renderCourses(){document.getElementById("courseList").innerHTML=COURSE_REWARDS.map(c=>{const done=progress.courses[c.id];return`<div class="course"><div class="ci">${c.e}</div><div class="cinfo"><h4>${c.title}</h4><p>+${c.skillGain} ${SKILL_LABEL[c.skill]} · ${c.perk}</p><div class="prog"><i style="width:${done?100:0}%"></i></div></div><button class="btn-sm ${done?'done':'go'}" onclick="${done?'':"finishCourse('"+c.id+"')"}">${done?'✓ Done':'Learn +'+c.xp+'XP'}</button></div>`;}).join("");}
+function finishCourse(id){const c=COURSE_REWARDS.find(x=>x.id===id);if(progress.courses[id])return;progress.courses[id]=true;progress.coursesDone++;state.skills[c.skill]=Math.min(100,state.skills[c.skill]+c.skillGain);progress.xp+=c.xp;progress.coins+=c.coins;
+  toast("🎓","Course mastered!","+"+c.xp+" XP · "+c.perk);renderCourses();renderSkillTree();renderLevel();renderStats();renderInfo();
+  setTimeout(()=>addMsg(mtone(`🎓 You finished <b>${c.title}</b>! That permanent <b>${c.perk}</b> now improves every future quarter. This is the core loop — <b>learning upgrades your business.</b>`)),400);}
+function renderSkillTree(){let h="";for(const br in SKILL_BRANCHES){h+=`<div class="skill-branch"><div class="bt">${br.toUpperCase()}</div>`+SKILL_BRANCHES[br].map(k=>`<div class="skill"><div class="sl"><span>${SKILL_LABEL[k]}</span><span class="sv">${state.skills[k]}</span></div><div class="sb"><i style="width:${state.skills[k]}%"></i></div></div>`).join("")+`</div>`;}document.getElementById("skillTree").innerHTML=h;}
+function renderBadges(){const ctx={level:levelFromXp(progress.xp),valuation:state.valuation,customers:state.customers,coursesCompleted:progress.coursesDone,exits:0,bestProfit:progress.bestProfit,stage:state.stage,productLines:state.productLines.length};document.getElementById("badgeGrid").innerHTML=BADGES.map(b=>{const got=b.test(ctx);return`<div class="badge ${got?'unlocked':'locked'}"><div class="be">${b.e}</div><div class="bn">${b.n}</div><div class="bd">${b.d}</div></div>`;}).join("");}
+
+/* leaderboard */
+function renderLeaderboard(){
+  document.getElementById("lbScope").innerHTML=[["global","🌍 Global"],["college","🎓 My College"],["company","👥 My Team"]].map(([v,l])=>`<button class="${lbScope===v?'on':''}" onclick="setLbScope('${v}')">${l}</button>`).join("");
+  document.getElementById("lbMetric").innerHTML=[["billionScore","Billion Score"],["valuation","Valuation"],["xp","XP"],["profit","Profit"]].map(([v,l])=>`<button class="${lbMetric===v?'on':''}" onclick="setLbMetric('${v}')">${l}</button>`).join("");
+  const me={userId:"me",name:progress.name,av:progress.avatar,collegeId:progress.collegeId,teamId:progress.teamId,valuation:state.valuation,revenue:state.lastRevenue,profit:state.lastProfit,xp:progress.xp,coursesCompleted:progress.coursesDone,you:true};
+  const all=[...RIVALS.map(r=>({...r,you:false})),me];
+  const scopeId=lbScope==="college"?progress.collegeId:lbScope==="company"?progress.teamId:null;
+  const ranked=rankLeaderboard(all,lbMetric,lbScope,scopeId);
+  document.getElementById("lbList").innerHTML=ranked.map(p=>{const val=lbMetric==="billionScore"?p.billionScore+" pts":lbMetric==="xp"?numf(p.xp)+" XP":money(p[lbMetric]);return`<div class="lb-row ${p.you?'you':''}"><div class="lb-rank ${p.rank<=3?'top':''}">${p.rank<=3?['🥇','🥈','🥉'][p.rank-1]:p.rank}</div><div class="lb-av">${p.av}</div><div class="lb-info"><div class="ln">${p.you?p.name+' (You)':p.name}</div><div class="lt">${rankForLevel(levelFromXp(p.xp))}</div></div><div class="lb-val"><div class="v num">${val}</div><div class="v2 num">${money(p.valuation)}</div></div></div>`;}).join("");
+}
+function setLbScope(v){lbScope=v;renderLeaderboard();}
+function setLbMetric(v){lbMetric=v;renderLeaderboard();}
+
+/* mentor */
+const PERSONA={coach:{av:"🤖",n:"Bizo"},shark:{av:"🦈",n:"Bizo the Shark"},calm:{av:"🧘",n:"Bizo, calm coach"}};
+function setMentor(p){progress.mentorStyle=p;document.getElementById("mAv").textContent=PERSONA[p].av;document.getElementById("mName").textContent=PERSONA[p].n;document.querySelectorAll(".persona button").forEach(b=>b.classList.toggle("on",b.dataset.p===p));addMsg({coach:"Balanced Coach mode — practical and encouraging.",shark:"Shark mode. No fluff — I'll tell you what's broken. 🦈",calm:"Calm mode. Let's think clearly, one step at a time. 🧘"}[p]);}
+function mtone(t){if(progress.mentorStyle==="shark")return"Straight talk: "+t;if(progress.mentorStyle==="calm")return"Take a breath — "+t;return t;}
+function addMsg(text,who="m",reco=null){const chat=document.getElementById("chat");const div=document.createElement("div");div.className="msg "+who;div.innerHTML=text+(reco?`<div class="reco">🎓 <b>Recommended:</b> ${reco}</div>`:"");chat.appendChild(div);chat.scrollTop=chat.scrollHeight;}
+function mentorInit(){addMsg(`Hi <b>${progress.name.split(" ")[0]}</b> 👋 I'm <b>Bizo</b>, your startup advisor. Each quarter you set strategy across five departments; I'll review the results, explain what worked, and point you to the right Billion Tools course. Open the <b>Decision Board</b> to run Quarter 1.`);
+  const w=weakestSkill(state.skills);setTimeout(()=>addMsg(`First goal: land customers and turn a profit to climb from <b>Student</b> toward <b>Freelancer</b>. Spend on marketing + R&D, and keep production above demand.`,"m",COURSE_REWARDS.find(c=>c.skill===w).title+" on Billion Tools"),600);}
+function mentorAsk(q){document.getElementById("chatInput").value=q;sendChat();}
+function sendChat(){const inp=document.getElementById("chatInput");const q=inp.value.trim();if(!q)return;addMsg(q,"u");inp.value="";const reco=/learn|course|study|weak|improve/.test(q.toLowerCase());const w=weakestSkill(state.skills);setTimeout(()=>addMsg(mtone(mentorAnswer(q)),"m",reco?COURSE_REWARDS.find(c=>c.skill===w).title+" on Billion Tools":null),520);}
+function mentorAnswer(q){const t=q.toLowerCase();
+  if(/grow|faster|scale/.test(t))return state.customers<100?`You have ${numf(state.customers)} customers. Push marketing AND keep capacity ahead of demand — unmet demand silently caps growth.`:`Reinvest profit into hiring and product quality. Valuation scales with customers, team and growth — not idle cash.`;
+  if(/learn|course|study|weak|improve/.test(t)){const w=weakestSkill(state.skills);const c=COURSE_REWARDS.find(x=>x.skill===w);return`Your weakest skill is <b>${SKILL_LABEL[w]}</b>. Finish <b>${c.title}</b> — it grants <b>${c.perk}</b>. Strengthen the weakest link and every quarter improves.`;}
+  if(/cash|money|healthy|finance|runway/.test(t))return state.cash<50000?`⚠️ Cash is tight at ${money(state.cash)}. Cut spend or raise — don't run out mid-quarter.`:`Cash looks okay at ${money(state.cash)}. Keep a buffer; fund growth from profit where you can.`;
+  if(/scenario|event|recession|crisis/.test(t))return currentScenario?`This quarter brings <b>${currentScenario.name}</b> — ${currentScenario.description} Adjust your decisions before running.`:`No major event forecast next quarter — a good window to invest in growth.`;
+  if(/hi|hello|hey/.test(t))return`Hey ${progress.name.split(" ")[0]}! Set your departments on the Decision Board and run a quarter — then I'll review it.`;
+  return`You're <b>${STAGE_META[state.stage].n}</b> at ${money(state.valuation)} valuation, Q${state.quarter}. Keep revenue and profit growing together, finish your weakest course, and survive the next market event.`;
+}
+
+/* share */
+function shareCard(){const lvl=levelFromXp(progress.xp);showModal(`<h3 style="margin-top:0">📤 Share Your Empire</h3>
+  <div style="border-radius:18px;padding:22px;text-align:center;background:linear-gradient(150deg,#1c1830,#0c0e16);border:1px solid rgba(245,196,81,.3)">
+    <div style="font-size:48px">${progress.avatar}</div><div style="font-family:'Bricolage Grotesque';font-size:21px;margin-top:6px">${progress.name}</div>
+    <div style="display:inline-block;font-size:12px;font-weight:700;color:var(--gold);background:rgba(245,196,81,.14);padding:5px 14px;border-radius:50px;margin-top:8px">${rankForLevel(lvl)} · ${STAGE_META[state.stage].n}</div>
+    <div style="display:flex;justify-content:center;gap:18px;margin-top:16px"><div><div style="font-family:'Bricolage Grotesque';font-size:19px;font-weight:800;color:var(--gold)">${money(state.valuation)}</div><div style="font-size:10px;color:var(--muted)">VALUATION</div></div><div><div style="font-family:'Bricolage Grotesque';font-size:19px;font-weight:800;color:var(--violet)">${numf(progress.xp)}</div><div style="font-size:10px;color:var(--muted)">XP</div></div><div><div style="font-family:'Bricolage Grotesque';font-size:19px;font-weight:800;color:var(--emerald)">${progress.badges.length}</div><div style="font-size:10px;color:var(--muted)">BADGES</div></div></div>
+  </div>
+  <button class="btn btn-primary" onclick="copyCaption()">📋 Copy share caption</button>
+  <button class="btn-sm" style="width:100%;margin-top:10px;padding:12px" onclick="closeModal()">Close</button>`);}
+function copyCaption(){const cap=`I'm a ${rankForLevel(levelFromXp(progress.xp))} 👑 in Billion Business Empire — built a ${money(state.valuation)} company at the ${STAGE_META[state.stage].n} stage. Learn. Build. Lead. Become a Billionaire.`;const done=()=>toast("📋","Copied!","Caption ready to paste");try{navigator.clipboard.writeText(cap).then(done).catch(()=>fb(cap,done));}catch(e){fb(cap,done);}}
+function fb(t,cb){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(e){}document.body.removeChild(ta);cb&&cb();}
+
+/* modal / fx / toast */
+function showModal(h){document.getElementById("modal").innerHTML=h;document.getElementById("modalBg").classList.add("show");}
+function closeModal(){document.getElementById("modalBg").classList.remove("show");}
+document.getElementById("modalBg").addEventListener("click",e=>{if(e.target.id==="modalBg")closeModal();});
+function celebrateLevel(l){confetti();showModal(`<div class="me">⭐</div><h3>Level Up!</h3><div class="scn">You reached <b style="color:var(--gold)">Level ${l}</b> — rank <b style="color:var(--emerald)">${rankForLevel(l)}</b>.</div><button class="btn btn-primary" onclick="closeModal()">Keep Building 🚀</button>`);}
+function celebrateStage(st){confetti();setTimeout(()=>showModal(`<div class="me">${STAGE_META[st].e}</div><h3>New Stage: ${STAGE_META[st].n}!</h3><div class="scn">Your company crossed a major milestone — you're now a <b style="color:var(--gold)">${STAGE_META[st].n}</b>.${st==='champion'?' 👑 You joined the Billion club.':' Bigger challenges ahead.'}</div><button class="btn btn-primary" onclick="closeModal()">Onwards 🔥</button>`),200);}
+function confetti(){const cols=["#f5c451","#36e0a6","#9b8cff","#56d8ff","#ff6b6b"];for(let i=0;i<70;i++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=cols[i%cols.length];document.body.appendChild(c);const dur=2000+Math.random()*1500;c.animate([{transform:"translateY(0)",opacity:1},{transform:`translateY(105vh) rotate(${720*Math.random()}deg)`,opacity:.6}],{duration:dur});setTimeout(()=>c.remove(),dur);}}
+function toast(e,t,d){const w=document.getElementById("toasts");const el=document.createElement("div");el.className="toast";el.innerHTML=`<div class="te">${e}</div><div><div class="tt">${t}</div><div class="td">${d}</div></div>`;w.appendChild(el);setTimeout(()=>{el.style.transition="opacity .4s,transform .4s";el.style.opacity="0";el.style.transform="translateX(40px)";setTimeout(()=>el.remove(),400);},3200);}
+
+buildAvatars();
+</script>
+</body>
+</html>
